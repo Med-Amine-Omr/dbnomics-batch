@@ -99,6 +99,30 @@ One observation per transaction: the tasklet reads, transforms and stores a sing
 
 Execution metrics are stored by Spring Batch in `batch_step_execution` (`read_count`, `write_count`, `filter_count`, `commit_count`, start and end times).
 
+### Sequential mode
+
+One observation per transaction: the tasklet reads, transforms and stores a single observation,
+then Spring Batch commits and calls it again.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--spring.batch.job.enabled=true --spring.batch.job.name=sequentialIngestionJob --ingestion.dimension-filters.geo=FR run=1"
+```
+
+### Chunk mode
+
+Observations are read and transformed one by one, then written `chunkSize` at a time
+in a single JDBC batch, one transaction per chunk.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--spring.batch.job.enabled=true --spring.batch.job.name=chunkIngestionJob --ingestion.dimension-filters.geo=FR chunkSize=100,java.lang.Long run=1"
+```
+
+### Job parameters
+
+Arguments of the form `name=value[,type]` are job parameters. A completed job instance cannot run again with the same parameters: change `run` (`run=2`, `run=3`, ...) to start a new execution.
+
+Both modes share the same reader, the same business rules and the same repository: only the transaction boundaries differ. A test checks that they store exactly the same data.
+
 ## Architecture
 
 The application follows a hexagonal architecture with a domain model based on Domain-Driven Design.
