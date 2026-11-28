@@ -1,24 +1,5 @@
 package com.amineomrani.dbnomics.infrastructure.adapter.in.rest;
 
-import com.amineomrani.dbnomics.application.model.IngestionComparison;
-import com.amineomrani.dbnomics.application.model.IngestionReport;
-import com.amineomrani.dbnomics.application.model.IngestionStatus;
-import com.amineomrani.dbnomics.application.model.ProcessingMode;
-import com.amineomrani.dbnomics.application.port.in.IngestionAlreadyRunningException;
-import com.amineomrani.dbnomics.application.port.in.IngestionNotFoundException;
-import com.amineomrani.dbnomics.application.port.in.IngestionReportUseCase;
-import com.amineomrani.dbnomics.application.port.in.StartIngestionCommand;
-import com.amineomrani.dbnomics.application.port.in.StartIngestionUseCase;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.Instant;
-import java.util.List;
-
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -29,6 +10,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.amineomrani.dbnomics.application.model.IngestionComparison;
+import com.amineomrani.dbnomics.application.model.IngestionReport;
+import com.amineomrani.dbnomics.application.model.IngestionStatus;
+import com.amineomrani.dbnomics.application.model.ProcessingMode;
+import com.amineomrani.dbnomics.application.port.in.IngestionAlreadyRunningException;
+import com.amineomrani.dbnomics.application.port.in.IngestionNotFoundException;
+import com.amineomrani.dbnomics.application.port.in.IngestionNotRestartableException;
+import com.amineomrani.dbnomics.application.port.in.IngestionReportUseCase;
+import com.amineomrani.dbnomics.application.port.in.RestartIngestionUseCase;
+import com.amineomrani.dbnomics.application.port.in.StartIngestionCommand;
+import com.amineomrani.dbnomics.application.port.in.StartIngestionUseCase;
 
 @WebMvcTest(IngestionController.class)
 class IngestionControllerTest {
@@ -43,6 +46,9 @@ class IngestionControllerTest {
 
     @MockitoBean
     private IngestionReportUseCase ingestionReports;
+    
+    @MockitoBean
+    private RestartIngestionUseCase restartIngestion;
 
     @Test
     void starts_an_ingestion_and_answers_202_with_its_location() throws Exception {
@@ -130,5 +136,25 @@ class IngestionControllerTest {
                 .andExpect(jsonPath("$.commitReduction").value(100.01))
                 .andExpect(jsonPath("$.sequential.id").value(1))
                 .andExpect(jsonPath("$.chunk.chunkSize").value(100));
+    }
+    
+    @Test
+    void restarts_a_failed_ingestion_and_answers_202_with_the_location_of_the_new_execution() throws Exception {
+        when(restartIngestion.restart(7)).thenReturn(new IngestionReport(8, ProcessingMode.CHUNK, 500,
+                IngestionStatus.STARTING, null, null, 0, 0, 0, 0, List.of()));
+
+        mockMvc.perform(post("/api/ingestions/7/restart"))
+                .andExpect(status().isAccepted())
+                .andExpect(header().string("Location", endsWith("/api/ingestions/8")))
+                .andExpect(jsonPath("$.id").value(8));
+    }
+
+    @Test
+    void answers_409_when_restarting_an_ingestion_that_did_not_fail() throws Exception {
+        when(restartIngestion.restart(7)).thenThrow(new IngestionNotRestartableException("Ingestion 7 is COMPLETED"));
+
+        mockMvc.perform(post("/api/ingestions/7/restart"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Ingestion not restartable"));
     }
 }

@@ -130,4 +130,38 @@ class IngestionApiIntegrationTest {
         return new RawObservation(new SeriesKey("Eurostat", "une_rt_m", "M.NSA.TOTAL.PC_ACT.T.FR"), "Unemployment rate - France",
                 Frequency.MONTHLY, periodCode, amount, null, "FR", "France", "PC_ACT", null, Map.of("geo", "FR"));
     }
+    
+    @Test
+    void restarts_a_failed_ingestion_from_where_it_stopped() throws Exception {
+        when(source.fetchPage(any(), eq(1), anyInt()))
+                .thenThrow(new ObservationSourceException("DBnomics is unreachable", true))
+                .thenReturn(new SourcePage(List.of(raw("2024-05", "7.5")), 1, 1, 2));
+
+        long failedId = start("{\"mode\": \"SEQUENTIAL\"}");
+        await().atMost(Duration.ofSeconds(30)).until(() -> "FAILED".equals(statusOf(failedId)));
+        mockMvc.perform(get("/api/ingestions/{id}", failedId))
+                .andExpect(jsonPath("$.readCount").value(4))
+                .andExpect(jsonPath("$.writeCount").value(3));
+
+        String response = mockMvc.perform(post("/api/ingestions/{id}/restart", failedId))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString();
+        long restartedId = ((Number) JsonPath.read(response, "$.id")).longValue();
+        awaitCompletion(restartedId);
+
+        mockMvc.perform(get("/api/ingestions/{id}", restartedId))
+                .andExpect(jsonPath("$.readCount").value(1))
+                .andExpect(jsonPath("$.writeCount").value(1));
+        assertThat(jdbc.sql("SELECT period_code FROM observation ORDER BY period_code").query(String.class).list())
+                .containsExactly("2024-01", "2024-02", "2024-04", "2024-05");
+    }
+
+    @Test
+    void refuses_to_restart_a_completed_ingestion() throws Exception {
+        long id = start("{\"mode\": \"CHUNK\"}");
+        awaitCompletion(id);
+
+        mockMvc.perform(post("/api/ingestions/{id}/restart", id))
+                .andExpect(status().isConflict());
+    }
 }
