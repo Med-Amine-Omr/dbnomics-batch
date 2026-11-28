@@ -9,8 +9,6 @@ Spring Batch application that ingests a dataset from [DBnomics](https://db.nomic
 
 The goal is to compare both approaches on the same dataset and the same business rules.
 
-> Work in progress — see the [CHANGELOG](CHANGELOG.md) for delivered milestones.
-
 ## Tech stack
 
 - Java 21
@@ -201,6 +199,15 @@ See [ADR 0002](docs/adr/0002-error-handling-strategy.md).
 
 - A job that still fails exposes its root cause through `GET /api/ingestions/{id}` and can be restarted: the reader position is saved at every commit, so no observation is processed twice.
 
-## Sequential vs Chunk — results
+## Sequential vs Chunk
 
-_To be documented._
+Both modes share the same reader, business rules and writer; only the transaction boundaries differ.
+
+| | Sequential | Chunk |
+|---|---|---|
+| Transaction | one per observation | one per chunk (`chunkSize`, configurable) |
+| Commits | about N | about N / chunkSize |
+| Database round trips | one statement per observation | one JDBC batch per chunk |
+| Restart granularity | last committed observation | last committed chunk |
+
+Run both modes, then compare them with `GET /api/ingestions/comparison`: it reports the durations, the commit counts, the speed-up and whether both runs processed the same input (`sameInput`).
