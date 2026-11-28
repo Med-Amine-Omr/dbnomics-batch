@@ -26,3 +26,9 @@ dbnomics:
   base-url: https://api.db.nomics.world/v22
   connect-timeout: 5s
   read-timeout: 30s
+
+ingestion:
+  provider-code: Eurostat
+  dataset-code: une_rt_m
+  page-size: 50
+  dimension-filters: {}
