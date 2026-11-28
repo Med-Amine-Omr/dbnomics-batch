@@ -102,3 +102,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-stage Dockerfile: the application is built with the JDK, then runs on a JRE image as a non-root user, with the jar split into Spring Boot layers for efficient caching, and a health check on the Actuator.
 - Application service in Docker Compose, started once PostgreSQL is healthy: `docker compose up --build` runs the whole stack.
 - CI job building the Docker image once the tests pass.
+
+## [1.0.0] - 2026-11-29
+
+### Added
+
+- The application listens on the `PORT` provided by the hosting platform (8080 by default).
+
+### Changed
+
+- README finalized for delivery.
