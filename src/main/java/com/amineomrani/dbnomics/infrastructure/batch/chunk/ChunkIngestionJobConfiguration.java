@@ -16,6 +16,7 @@ import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
 import com.amineomrani.dbnomics.domain.model.Observation;
 import com.amineomrani.dbnomics.domain.model.RawObservation;
 import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
+import com.amineomrani.dbnomics.infrastructure.batch.IngestionFailureListener;
 import com.amineomrani.dbnomics.infrastructure.batch.IngestionProperties;
 import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
 
@@ -62,6 +63,7 @@ class ChunkIngestionJobConfiguration {
                 .reader(rawObservationReader)
                 .processor(new ObservationItemProcessor(transformer))
                 .writer(new ObservationItemWriter(repository))
+                .listener(new IngestionFailureListener())
                 .build();
     }
 }

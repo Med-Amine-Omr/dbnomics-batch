@@ -12,6 +12,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
 import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
+import com.amineomrani.dbnomics.infrastructure.batch.IngestionFailureListener;
 import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
 
 /**
@@ -32,6 +33,7 @@ public class SequentialIngestionJobConfiguration {
         Step step = new StepBuilder(STEP_NAME, jobRepository)
                 .tasklet(new SequentialIngestionTasklet(rawObservationReader, transformer, repository), transactionManager)
                 .stream(rawObservationReader)
+                .listener(new IngestionFailureListener())
                 .build();
         return new JobBuilder(JOB_NAME, jobRepository)
                 .incrementer(new RunIdIncrementer())
