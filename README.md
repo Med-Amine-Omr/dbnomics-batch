@@ -163,6 +163,7 @@ Interactive documentation: `http://localhost:8080/swagger-ui.html`.
 | `POST` | `/api/ingestions` | Start an ingestion in the background: `{"mode": "SEQUENTIAL"}` or `{"mode": "CHUNK", "chunkSize": 100}`. Answers `202 Accepted` with a `Location` header |
 | `GET` | `/api/ingestions/{id}` | Status and metrics of an execution: read, written, filtered, commits, duration, failure causes |
 | `GET` | `/api/ingestions/comparison` | Latest completed sequential and chunk executions side by side, with `speedUp` and `commitReduction` |
+| `POST` | `/api/ingestions/{id}/restart` | Restart a failed ingestion: the new execution resumes after the last committed observation |
 
 Only one ingestion runs at a time (`409 Conflict` otherwise): both modes write to the same table, and running them concurrently would distort their durations. Errors follow RFC 9457 (`application/problem+json`).
 
@@ -171,6 +172,22 @@ curl -X POST localhost:8080/api/ingestions -H 'Content-Type: application/json' -
 curl -X POST localhost:8080/api/ingestions -H 'Content-Type: application/json' -d '{"mode":"CHUNK","chunkSize":100}'
 curl localhost:8080/api/ingestions/comparison
 ```
+
+## Error handling
+
+See [ADR 0002](docs/adr/0002-error-handling-strategy.md).
+
+- Invalid observations are filtered by the business rules and counted, never silently dropped.
+- Transient source failures are retried with an exponential back-off (3 retries: 1 s, 2 s, 4 s by default):
+
+| Property | Default |
+|----------|---------|
+| `dbnomics.retry.max-retries` | `3` |
+| `dbnomics.retry.delay` | `1s` |
+| `dbnomics.retry.multiplier` | `2.0` |
+| `dbnomics.retry.max-delay` | `10s` |
+
+- A job that still fails exposes its root cause through `GET /api/ingestions/{id}` and can be restarted: the reader position is saved at every commit, so no observation is processed twice.
 
 ## Sequential vs Chunk — results
 

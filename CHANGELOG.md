@@ -85,3 +85,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Errors returned as RFC 9457 problem details.
 - OpenAPI documentation and Swagger UI (`/swagger-ui.html`).
 - Root cause of failed steps recorded in the step execution context and exposed by the API.
+
+## [0.8.0] - 2026-11-28
+
+### Added
+
+- Transient DBnomics failures (timeouts, connection errors, 5xx, 429) are retried with an exponential back-off (`dbnomics.retry.*`); permanent failures (other 4xx, unreadable responses) are not.
+- `POST /api/ingestions/{id}/restart`: a failed ingestion resumes after its last committed observation.
+- One start line and one summary line (read, written, filtered, commits, duration) logged for every ingestion.
+- ADR 0002 documenting the error handling strategy.
