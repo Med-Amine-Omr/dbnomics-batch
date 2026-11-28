@@ -90,7 +90,7 @@ class IngestionApiIntegrationTest {
     @Test
     void reports_why_an_ingestion_failed() throws Exception {
         when(source.fetchPage(any(), anyInt(), anyInt()))
-                .thenThrow(new ObservationSourceException("DBnomics answered 503 SERVICE_UNAVAILABLE"));
+                .thenThrow(new ObservationSourceException("DBnomics answered 503 SERVICE_UNAVAILABLE", true));
 
         long id = start("{\"mode\": \"CHUNK\"}");
         await().atMost(Duration.ofSeconds(30)).until(() -> "FAILED".equals(statusOf(id)));
