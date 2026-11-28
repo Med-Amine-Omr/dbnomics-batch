@@ -1,6 +1,6 @@
 # DBnomics Batch
 
-[![CI](https://github.com/<ton-user>/dbnomics-batch/actions/workflows/ci.yml/badge.svg)](https://github.com/<ton-user>/dbnomics-batch/actions/workflows/ci.yml)
+[![CI](https://github.com/Med-Amine-Omr/dbnomics-batch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Med-Amine-Omr/dbnomics-batch/actions/workflows/ci.yml)
 
 Spring Batch application that ingests a dataset from [DBnomics](https://db.nomics.world), applies transformations and loads the result into PostgreSQL, using two processing approaches:
 
