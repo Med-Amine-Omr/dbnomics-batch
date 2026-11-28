@@ -26,17 +26,29 @@ The goal is to compare both approaches on the same dataset and the same business
 - JDK 21
 - Docker
 
-### Run locally
+### Run with Docker
+
+Only Docker is required:
+
+```bash
+docker compose up --build
+```
+
+PostgreSQL starts first; the application starts once the database is healthy.
+The API is then available on `http://localhost:8080` (Swagger UI: `http://localhost:8080/swagger-ui.html`).
+
+To restrict the ingestion, uncomment the `command` line of the `app` service in `docker-compose.yml`,
+for example `["--ingestion.dimension-filters.geo=FR"]`.
+
+### Run from the sources
+
+Requires JDK 21 and Docker:
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d postgres
 ./mvnw spring-boot:run
 ```
-
-On Windows, use `mvnw.cmd` instead of `./mvnw`.
-
-The application starts on `http://localhost:8080`. Health check: `http://localhost:8080/actuator/health`.
 
 ### Run the tests
 
