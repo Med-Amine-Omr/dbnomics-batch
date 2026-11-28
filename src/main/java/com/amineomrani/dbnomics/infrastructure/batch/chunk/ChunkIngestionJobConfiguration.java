@@ -16,6 +16,7 @@ import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
 import com.amineomrani.dbnomics.domain.model.Observation;
 import com.amineomrani.dbnomics.domain.model.RawObservation;
 import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
+import com.amineomrani.dbnomics.infrastructure.batch.IngestionFailureListener;
 import com.amineomrani.dbnomics.infrastructure.batch.IngestionProperties;
 import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
 
@@ -27,11 +28,11 @@ import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
  * {@code ingestion.chunk-size} is used otherwise.
  */
 @Configuration(proxyBeanMethods = false)
-class ChunkIngestionJobConfiguration {
+public class ChunkIngestionJobConfiguration {
 
-    static final String JOB_NAME = "chunkIngestionJob";
+    public static final String JOB_NAME = "chunkIngestionJob";
     static final String STEP_NAME = "chunkIngestionStep";
-    static final String CHUNK_SIZE_PARAMETER = "chunkSize";
+    public static final String CHUNK_SIZE_PARAMETER = "chunkSize";
 
     @Bean
     Job chunkIngestionJob(JobRepository jobRepository, @Qualifier(STEP_NAME) Step chunkIngestionStep) {
@@ -62,6 +63,7 @@ class ChunkIngestionJobConfiguration {
                 .reader(rawObservationReader)
                 .processor(new ObservationItemProcessor(transformer))
                 .writer(new ObservationItemWriter(repository))
+                .listener(new IngestionFailureListener())
                 .build();
     }
 }

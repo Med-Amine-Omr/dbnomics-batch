@@ -154,6 +154,24 @@ Dependencies always point inwards. This is enforced by [ArchUnit tests](src/test
 
 Both processing modes, sequential and chunk, apply exactly the same rules through the same domain service.
 
+## REST API
+
+Interactive documentation: `http://localhost:8080/swagger-ui.html`.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/ingestions` | Start an ingestion in the background: `{"mode": "SEQUENTIAL"}` or `{"mode": "CHUNK", "chunkSize": 100}`. Answers `202 Accepted` with a `Location` header |
+| `GET` | `/api/ingestions/{id}` | Status and metrics of an execution: read, written, filtered, commits, duration, failure causes |
+| `GET` | `/api/ingestions/comparison` | Latest completed sequential and chunk executions side by side, with `speedUp` and `commitReduction` |
+
+Only one ingestion runs at a time (`409 Conflict` otherwise): both modes write to the same table, and running them concurrently would distort their durations. Errors follow RFC 9457 (`application/problem+json`).
+
+```bash
+curl -X POST localhost:8080/api/ingestions -H 'Content-Type: application/json' -d '{"mode":"SEQUENTIAL"}'
+curl -X POST localhost:8080/api/ingestions -H 'Content-Type: application/json' -d '{"mode":"CHUNK","chunkSize":100}'
+curl localhost:8080/api/ingestions/comparison
+```
+
 ## Sequential vs Chunk — results
 
 _To be documented._
