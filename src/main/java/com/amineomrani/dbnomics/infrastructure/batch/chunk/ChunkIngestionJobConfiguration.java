@@ -28,11 +28,11 @@ import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
  * {@code ingestion.chunk-size} is used otherwise.
  */
 @Configuration(proxyBeanMethods = false)
-class ChunkIngestionJobConfiguration {
+public class ChunkIngestionJobConfiguration {
 
-    static final String JOB_NAME = "chunkIngestionJob";
+    public static final String JOB_NAME = "chunkIngestionJob";
     static final String STEP_NAME = "chunkIngestionStep";
-    static final String CHUNK_SIZE_PARAMETER = "chunkSize";
+    public static final String CHUNK_SIZE_PARAMETER = "chunkSize";
 
     @Bean
     Job chunkIngestionJob(JobRepository jobRepository, @Qualifier(STEP_NAME) Step chunkIngestionStep) {
