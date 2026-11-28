@@ -74,3 +74,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Job parameters were silently ignored: Spring Batch 6 drops the parameters of a job that defines an incrementer. Both jobs now run without incrementer; each execution is made unique by its parameters.
+
+## [0.7.0] - 2026-11-28
+
+### Added
+
+- Ingestion use cases: start an ingestion, follow an execution, compare the latest sequential and chunk executions (speed-up, commit reduction, same-input check).
+- REST API: `POST /api/ingestions` (202 Accepted, asynchronous launch), `GET /api/ingestions/{id}`, `GET /api/ingestions/comparison`.
+- Only one ingestion runs at a time (409 Conflict otherwise), so that measured durations stay comparable.
+- Errors returned as RFC 9457 problem details.
+- OpenAPI documentation and Swagger UI (`/swagger-ui.html`).
+- Root cause of failed steps recorded in the step execution context and exposed by the API.
