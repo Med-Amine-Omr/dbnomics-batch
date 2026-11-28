@@ -1,13 +1,15 @@
 package com.amineomrani.dbnomics.infrastructure.adapter.in.rest;
 
-import com.amineomrani.dbnomics.application.port.in.IngestionAlreadyRunningException;
-import com.amineomrani.dbnomics.application.port.in.IngestionNotFoundException;
-import com.amineomrani.dbnomics.application.port.in.InvalidIngestionCommandException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import com.amineomrani.dbnomics.application.port.in.IngestionAlreadyRunningException;
+import com.amineomrani.dbnomics.application.port.in.IngestionNotFoundException;
+import com.amineomrani.dbnomics.application.port.in.IngestionNotRestartableException;
+import com.amineomrani.dbnomics.application.port.in.InvalidIngestionCommandException;
 
 /**
  * Turns application errors into RFC 9457 problem details.
@@ -31,6 +33,11 @@ class RestExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidIngestionCommandException.class)
     ProblemDetail handleInvalidCommand(InvalidIngestionCommandException exception) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid ingestion request", exception.getMessage());
+    }
+    
+    @ExceptionHandler(IngestionNotRestartableException.class)
+    ProblemDetail handleNotRestartable(IngestionNotRestartableException exception) {
+        return problem(HttpStatus.CONFLICT, "Ingestion not restartable", exception.getMessage());
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, String detail) {

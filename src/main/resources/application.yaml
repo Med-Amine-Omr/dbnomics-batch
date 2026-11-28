@@ -30,6 +30,11 @@ dbnomics:
   base-url: https://api.db.nomics.world/v22
   connect-timeout: 5s
   read-timeout: 30s
+  retry:
+    max-retries: 3
+    delay: 1s
+    multiplier: 2.0
+    max-delay: 10s
 
 ingestion:
   provider-code: Eurostat

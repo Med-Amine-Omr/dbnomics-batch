@@ -34,7 +34,7 @@ class IngestionAdapterConfiguration {
         asyncJobOperator.setJobRegistry(new MapJobRegistry());
         asyncJobOperator.setTaskExecutor(new SimpleAsyncTaskExecutor("ingestion-"));
         asyncJobOperator.afterPropertiesSet();
-        return new SpringBatchIngestionJobLauncher(asyncJobOperator, sequentialIngestionJob, chunkIngestionJob);
+        return new SpringBatchIngestionJobLauncher(asyncJobOperator, jobRepository, sequentialIngestionJob, chunkIngestionJob);
     }
 
     @Bean
