@@ -91,7 +91,7 @@ class SequentialIngestionJobTest {
     @Test
     void fails_when_the_source_is_unavailable() throws Exception {
         when(source.fetchPage(any(), anyInt(), anyInt()))
-                .thenThrow(new ObservationSourceException("DBnomics answered 503 SERVICE_UNAVAILABLE"));
+                .thenThrow(new ObservationSourceException("DBnomics answered 503 SERVICE_UNAVAILABLE", true));
 
         JobExecution execution = jobOperatorTestUtils.startJob();
 
