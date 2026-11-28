@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-11-27
+## [0.1.0]
 
 ### Added
 
@@ -17,3 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Integration test running on PostgreSQL 17 with Testcontainers.
 - GitHub Actions CI pipeline (build and tests).
 - Project documentation: README, contributing guide, changelog.
+
+## [0.2.0]
+
+### Added
+
+- Hexagonal architecture with a DDD domain model, documented in ADR 0001.
+- Domain value objects: `Frequency`, `Period`, `SeriesKey`, `UnitOfMeasure`, `ObservationValue`,
+  `ObservationStatus`, `ReportingArea`.
+- `Observation` aggregate root, identified by its series and period.
+- `ObservationTransformer` domain service applying the business rules R1 to R6.
+- Outbound ports `ObservationSource` and `ObservationRepository`.
+- Architecture rules enforced by ArchUnit tests.
+
+### Changed
+
+- CI badge shows the status of the `main` branch.

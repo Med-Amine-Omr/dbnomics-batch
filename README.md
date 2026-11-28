@@ -1,6 +1,6 @@
 # DBnomics Batch
 
-[![CI](https://github.com/<ton-user>/dbnomics-batch/actions/workflows/ci.yml/badge.svg)](https://github.com/<ton-user>/dbnomics-batch/actions/workflows/ci.yml)
+[![CI](https://github.com/Med-Amine-Omr/dbnomics-batch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Med-Amine-Omr/dbnomics-batch/actions/workflows/ci.yml)
 
 Spring Batch application that ingests a dataset from [DBnomics](https://db.nomics.world), applies transformations and loads the result into PostgreSQL, using two processing approaches:
 
@@ -52,7 +52,34 @@ _To be documented._
 
 ## Architecture
 
-_To be documented._
+The application follows a hexagonal architecture with a domain model based on Domain-Driven Design.
+See [ADR 0001](docs/adr/0001-hexagonal-architecture-and-ddd.md) for the rationale.
+
+```
+com.amineomrani.dbnomics
+├── domain            business model and rules, plain Java
+│   ├── model         value objects, Observation aggregate
+│   ├── service       ObservationTransformer
+│   └── exception
+├── application       ports (and use cases)
+│   └── port.out      ObservationSource, ObservationRepository
+└── infrastructure    adapters: DBnomics, PostgreSQL, Spring Batch, REST
+```
+
+Dependencies always point inwards. This is enforced by [ArchUnit tests](src/test/java/com/amineomrani/dbnomics/ArchitectureTest.java).
+
+### Business rules
+
+| Rule | Description |
+|------|-------------|
+| R1 | An observation without a value is rejected |
+| R2 | The period code must match the series frequency and denote a real period |
+| R3 | Values are stored as fixed-scale decimals (4 decimal places) |
+| R4 | Values in thousands of persons are normalized to persons |
+| R5 | The observation flag is turned into a quality status |
+| R6 | The reporting area is classified as a country or an aggregate and mapped to its ISO code |
+
+Both processing modes, sequential and chunk, apply exactly the same rules through the same domain service.
 
 ## Sequential vs Chunk — results
 
