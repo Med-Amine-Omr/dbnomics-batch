@@ -24,3 +24,6 @@ management:
 
 dbnomics:
   base-url: https://api.db.nomics.world/v22
+  connect-timeout: 5s
+  read-timeout: 30s
+  page-size: 50

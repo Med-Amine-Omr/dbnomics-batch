@@ -23,8 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Hexagonal architecture with a DDD domain model, documented in ADR 0001.
-- Domain value objects: `Frequency`, `Period`, `SeriesKey`, `UnitOfMeasure`, `ObservationValue`,
-  `ObservationStatus`, `ReportingArea`.
+- Domain value objects: `Frequency`, `Period`, `SeriesKey`, `UnitOfMeasure`, `ObservationValue`, `ObservationStatus`, `ReportingArea`.
 - `Observation` aggregate root, identified by its series and period.
 - `ObservationTransformer` domain service applying the business rules R1 to R6.
 - Outbound ports `ObservationSource` and `ObservationRepository`.
@@ -33,3 +32,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - CI badge shows the status of the `main` branch.
+
+## [0.3.0]
+
+### Added
+
+- DBnomics adapter implementing `ObservationSource` with `RestClient`: paged requests, dimension filters, connect and read timeouts.
+- Anti-corruption layer translating DBnomics series (parallel arrays, `NA` marker, observation flags, frequency names) into domain raw observations.
+- `ObservationSourceException` reporting unreachable or failing sources.
+- Domain services declared as Spring beans from the composition root.
+- Opt-in live test against the real DBnomics API.
+
+## [0.4.0] - 2026-11-28
+
+### Added
+
+- `observation` table created by the Flyway migration `V1`, with a unique constraint on series and period, check constraints mirroring domain invariants, and dimensions stored as JSONB.
+- PostgreSQL adapter implementing `ObservationRepository` with plain JDBC: idempotent upserts, single-statement `save` and batched `saveAll`.
+- Integration tests of the repository on PostgreSQL 17 with Testcontainers.

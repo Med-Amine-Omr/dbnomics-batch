@@ -1,0 +1,42 @@
+{
+  "_meta": {"version": "22.1.17"},
+  "dataset": {
+    "code": "une_rt_m",
+    "dimensions_values_labels": {
+      "geo": {"AT": "Austria", "EL": "Greece"},
+      "unit": {"PC_ACT": "Percentage of population in the labour force", "THS_PER": "Thousand persons"}
+    },
+    "nb_series": 2059
+  },
+  "series": {
+    "docs": [
+      {
+        "@frequency": "monthly",
+        "provider_code": "Eurostat",
+        "dataset_code": "une_rt_m",
+        "series_code": "M.NSA.TOTAL.PC_ACT.F.AT",
+        "series_name": "Monthly – Unadjusted data – Total – Percentage of population in the labour force – Females – Austria",
+        "dimensions": {"age": "TOTAL", "freq": "M", "geo": "AT", "s_adj": "NSA", "sex": "F", "unit": "PC_ACT"},
+        "observations_attributes": [["CONF_STATUS", ""], ["OBS_FLAG", ["", "", "b", ""]]],
+        "period": ["2025-08", "2025-09", "2025-10", "2025-11"],
+        "period_start_day": ["2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01"],
+        "value": [5.1, "NA", 5.3, 5.4]
+      },
+      {
+        "@frequency": "monthly",
+        "provider_code": "Eurostat",
+        "dataset_code": "une_rt_m",
+        "series_code": "M.SA.TOTAL.THS_PER.T.EL",
+        "series_name": "Monthly – Seasonally adjusted data – Total – Thousand persons – Total – Greece",
+        "dimensions": {"age": "TOTAL", "freq": "M", "geo": "EL", "s_adj": "SA", "sex": "T", "unit": "THS_PER"},
+        "observations_attributes": [["CONF_STATUS", ""], ["OBS_FLAG", "p"]],
+        "period": ["2025-09", "2025-10"],
+        "period_start_day": ["2025-09-01", "2025-10-01"],
+        "value": [412.5, 409.8]
+      }
+    ],
+    "limit": 2,
+    "num_found": 2059,
+    "offset": 0
+  }
+}
