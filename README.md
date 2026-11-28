@@ -59,7 +59,6 @@ The client is configured in `application.yml`:
 | `dbnomics.base-url` | `https://api.db.nomics.world/v22` | API root URL |
 | `dbnomics.connect-timeout` | `5s` | Connection timeout |
 | `dbnomics.read-timeout` | `30s` | Response timeout |
-| `dbnomics.page-size` | `50` | Series per request (max 1000) |
 
 To check the adapter against the real API:
 
@@ -67,13 +66,10 @@ To check the adapter against the real API:
 ./mvnw test -Ddbnomics.live=true -Dtest=DbnomicsObservationSourceLiveTest
 ```
 
-## Database
-
 The schema is managed by Flyway (`src/main/resources/db/migration`).
 
 Observations are stored in the `observation` table, one row per series and period.
-The unique constraint `uk_observation_series_period` carries the domain identity of an observation: every write is an upsert (`INSERT ... ON CONFLICT DO UPDATE`), so running an ingestion twice
-never creates duplicates.
+The unique constraint `uk_observation_series_period` carries the domain identity of an observation: every write is an upsert (`INSERT ... ON CONFLICT DO UPDATE`), so running an ingestion twice never creates duplicates.
 
 | Method | Used by | Database calls |
 |--------|---------|----------------|
@@ -81,6 +77,27 @@ never creates duplicates.
 | `saveAll(observations)` | chunk mode | one JDBC batch per chunk |
 
 The repository opens no transaction: transaction boundaries belong to the batch step, which is what differs between the two processing modes.
+
+What to ingest is configured with the `ingestion.*` properties:
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `ingestion.provider-code` | `Eurostat` | Provider of the dataset |
+| `ingestion.dataset-code` | `une_rt_m` | Dataset to ingest |
+| `ingestion.dimension-filters` | none (whole dataset) | Accepted values per dimension, e.g. `geo: [FR, DE]` |
+| `ingestion.page-size` | `50` | Series read per call to the source (max 1000) |
+
+## Running the ingestion
+
+### Sequential mode
+
+One observation per transaction: the tasklet reads, transforms and stores a single observation, then Spring Batch commits and calls it again.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments="--spring.batch.job.enabled=true --spring.batch.job.name=sequentialIngestionJob --ingestion.dimension-filters.geo=FR"
+```
+
+Execution metrics are stored by Spring Batch in `batch_step_execution` (`read_count`, `write_count`, `filter_count`, `commit_count`, start and end times).
 
 ## Architecture
 
