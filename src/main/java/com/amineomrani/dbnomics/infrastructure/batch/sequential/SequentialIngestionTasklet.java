@@ -1,4 +1,4 @@
-package com.amineomrani.dbnomics.infrastructure.batch;
+package com.amineomrani.dbnomics.infrastructure.batch.sequential;
 
 import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
 import com.amineomrani.dbnomics.domain.model.RawObservation;

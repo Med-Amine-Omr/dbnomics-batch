@@ -1,7 +1,5 @@
-package com.amineomrani.dbnomics.infrastructure.batch;
+package com.amineomrani.dbnomics.infrastructure.batch.sequential;
 
-import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
-import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.job.parameters.RunIdIncrementer;
@@ -12,13 +10,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
+import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
+import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
+import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
+
 /**
  * Sequential ingestion job: a single tasklet step processing one observation per transaction.
  */
 @Configuration(proxyBeanMethods = false)
-class SequentialIngestionJobConfiguration {
+public class SequentialIngestionJobConfiguration {
 
-    static final String JOB_NAME = "sequentialIngestionJob";
+    public static final String JOB_NAME = "sequentialIngestionJob";
     static final String STEP_NAME = "sequentialIngestionStep";
 
     @Bean

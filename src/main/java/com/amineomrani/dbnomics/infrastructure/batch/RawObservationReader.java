@@ -20,7 +20,7 @@ import java.util.Objects;
  *
  * <p>Stateful, hence not thread-safe: declare it step-scoped so that every step execution gets its own instance.
  */
-class RawObservationReader implements ItemStreamReader<RawObservation> {
+public class RawObservationReader implements ItemStreamReader<RawObservation> {
 
     static final String PAGE_OFFSET_KEY = "rawObservationReader.pageOffset";
     static final String INDEX_IN_PAGE_KEY = "rawObservationReader.indexInPage";
