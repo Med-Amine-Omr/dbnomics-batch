@@ -54,9 +54,8 @@ class IngestionServiceTest {
         IngestionReport report = service.start(new StartIngestionCommand(ProcessingMode.CHUNK, 500));
 
         assertThat(launches).containsExactly("CHUNK/500");
-        assertThat(report.executionId()).isEqualTo(1);
-        assertThat(report.status()).isEqualTo(IngestionStatus.STARTING);
         assertThat(report.executionId()).isEqualTo(100);
+        assertThat(report.status()).isEqualTo(IngestionStatus.STARTING);
     }
 
     @Test
