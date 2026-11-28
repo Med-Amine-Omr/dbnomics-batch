@@ -42,3 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ObservationSourceException` reporting unreachable or failing sources.
 - Domain services declared as Spring beans from the composition root.
 - Opt-in live test against the real DBnomics API.
+
+## [0.4.0] - 2026-11-28
+
+### Added
+
+- `observation` table created by the Flyway migration `V1`, with a unique constraint on series and period, check constraints mirroring domain invariants, and dimensions stored as JSONB.
+- PostgreSQL adapter implementing `ObservationRepository` with plain JDBC: idempotent upserts, single-statement `save` and batched `saveAll`.
+- Integration tests of the repository on PostgreSQL 17 with Testcontainers.

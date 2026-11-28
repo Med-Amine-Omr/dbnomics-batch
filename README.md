@@ -67,6 +67,21 @@ To check the adapter against the real API:
 ./mvnw test -Ddbnomics.live=true -Dtest=DbnomicsObservationSourceLiveTest
 ```
 
+## Database
+
+The schema is managed by Flyway (`src/main/resources/db/migration`).
+
+Observations are stored in the `observation` table, one row per series and period.
+The unique constraint `uk_observation_series_period` carries the domain identity of an observation: every write is an upsert (`INSERT ... ON CONFLICT DO UPDATE`), so running an ingestion twice
+never creates duplicates.
+
+| Method | Used by | Database calls |
+|--------|---------|----------------|
+| `save(observation)` | sequential mode | one statement per observation |
+| `saveAll(observations)` | chunk mode | one JDBC batch per chunk |
+
+The repository opens no transaction: transaction boundaries belong to the batch step, which is what differs between the two processing modes.
+
 ## Architecture
 
 The application follows a hexagonal architecture with a domain model based on Domain-Driven Design.
