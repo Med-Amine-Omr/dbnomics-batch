@@ -15,4 +15,11 @@ public interface IngestionJobLauncher {
      * @return the identifier of the new execution
      */
     long launch(ProcessingMode mode, Integer chunkSize);
+    
+    /**
+     * Restarts a failed or stopped execution, with the same parameters, from its last saved position.
+     *
+     * @return the identifier of the new execution
+     */
+    long restart(long executionId);
 }
