@@ -1,4 +1,4 @@
-package com.amineomrani.dbnomics.infrastructure.batch;
+package com.amineomrani.dbnomics.infrastructure.batch.sequential;
 
 import com.amineomrani.dbnomics.TestcontainersConfiguration;
 import com.amineomrani.dbnomics.application.port.out.ObservationSource;
@@ -7,6 +7,8 @@ import com.amineomrani.dbnomics.application.port.out.SourcePage;
 import com.amineomrani.dbnomics.domain.model.Frequency;
 import com.amineomrani.dbnomics.domain.model.RawObservation;
 import com.amineomrani.dbnomics.domain.model.SeriesKey;
+import com.amineomrani.dbnomics.infrastructure.batch.sequential.SequentialIngestionJobConfiguration;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;

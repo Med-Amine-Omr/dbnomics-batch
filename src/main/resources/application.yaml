@@ -31,4 +31,5 @@ ingestion:
   provider-code: Eurostat
   dataset-code: une_rt_m
   page-size: 50
+  chunk-size: 100
   dimension-filters: {}

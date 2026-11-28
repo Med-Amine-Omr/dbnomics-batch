@@ -21,10 +21,11 @@ import java.util.Map;
  */
 @Validated
 @ConfigurationProperties(prefix = "ingestion")
-record IngestionProperties(
+public record IngestionProperties(
         @NotBlank @DefaultValue("Eurostat") String providerCode,
         @NotBlank @DefaultValue("une_rt_m") String datasetCode,
         Map<String, List<String>> dimensionFilters,
+        @Min(1) @DefaultValue("100") int chunkSize,
         @Min(1) @Max(1000) @DefaultValue("50") int pageSize) {
 
     DatasetQuery toDatasetQuery() {

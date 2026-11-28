@@ -62,3 +62,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The page size moved from the DBnomics client settings (`dbnomics.page-size`) to the ingestion settings (`ingestion.page-size`): paging is driven by the batch reader, which must not depend on the DBnomics adapter.
+
+## [0.6.0] - 2026-11-28
+
+### Added
+
+- Chunk ingestion job: raw observations are read and transformed one by one, then written in batches through `ObservationRepository.saveAll`, one transaction per chunk.
+- Chunk size set per execution with the `chunkSize` job parameter, defaulting to `ingestion.chunk-size`.
+- Test proving that the sequential and chunk jobs store exactly the same data.
+
+### Fixed
+
+- Job parameters were silently ignored: Spring Batch 6 drops the parameters of a job that defines an incrementer. Both jobs now run without incrementer; each execution is made unique by its parameters.
