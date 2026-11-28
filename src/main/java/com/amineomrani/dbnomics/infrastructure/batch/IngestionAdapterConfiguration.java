@@ -23,18 +23,22 @@ class IngestionAdapterConfiguration {
     /**
      * Uses its own asynchronous job operator: the auto-configured one runs jobs synchronously, which suits
      * command-line launches and tests, but would block an HTTP request for the whole ingestion.
-     * Its job registry stays empty: jobs are passed directly, never looked up by name.
+     * Its job registry holds both jobs: a restart looks the job up by its name.
      */
     @Bean
     IngestionJobLauncher ingestionJobLauncher(JobRepository jobRepository,
                                               @Qualifier(SequentialIngestionJobConfiguration.JOB_NAME) Job sequentialIngestionJob,
                                               @Qualifier(ChunkIngestionJobConfiguration.JOB_NAME) Job chunkIngestionJob) throws Exception {
+        MapJobRegistry jobRegistry = new MapJobRegistry();
+        jobRegistry.register(sequentialIngestionJob);
+        jobRegistry.register(chunkIngestionJob);
+
         TaskExecutorJobOperator asyncJobOperator = new TaskExecutorJobOperator();
         asyncJobOperator.setJobRepository(jobRepository);
-        asyncJobOperator.setJobRegistry(new MapJobRegistry());
+        asyncJobOperator.setJobRegistry(jobRegistry);
         asyncJobOperator.setTaskExecutor(new SimpleAsyncTaskExecutor("ingestion-"));
         asyncJobOperator.afterPropertiesSet();
-        return new SpringBatchIngestionJobLauncher(asyncJobOperator, sequentialIngestionJob, chunkIngestionJob);
+        return new SpringBatchIngestionJobLauncher(asyncJobOperator, jobRepository, sequentialIngestionJob, chunkIngestionJob);
     }
 
     @Bean

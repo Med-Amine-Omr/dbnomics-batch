@@ -11,27 +11,23 @@ import tools.jackson.databind.json.JsonMapper;
 import java.net.http.HttpClient;
 
 /**
- * Wires the DBnomics adapter: a dedicated {@link RestClient} and the {@link ObservationSource} implementation.
+ * Wires the DBnomics adapter: a dedicated {@link RestClient} and the
+ * {@link ObservationSource} implementation.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(DbnomicsProperties.class)
 class DbnomicsClientConfiguration {
 
-    @Bean
-    ObservationSource dbnomicsObservationSource(RestClient.Builder restClientBuilder,
-                                                JsonMapper jsonMapper,
-                                                DbnomicsProperties properties) {
-        HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(properties.connectTimeout())
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
-        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-        requestFactory.setReadTimeout(properties.readTimeout());
+	@Bean
+	ObservationSource dbnomicsObservationSource(RestClient.Builder restClientBuilder, JsonMapper jsonMapper,
+			DbnomicsProperties properties) {
+		HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.connectTimeout())
+				.followRedirects(HttpClient.Redirect.NORMAL).build();
+		JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+		requestFactory.setReadTimeout(properties.readTimeout());
 
-        RestClient restClient = restClientBuilder
-                .baseUrl(properties.baseUrl().toString())
-                .requestFactory(requestFactory)
-                .build();
-        return new DbnomicsObservationSource(restClient, jsonMapper);
-    }
+		RestClient restClient = restClientBuilder.baseUrl(properties.baseUrl().toString())
+				.requestFactory(requestFactory).build();
+		return new RetryingObservationSource(new DbnomicsObservationSource(restClient, jsonMapper), properties.retry());
+	}
 }

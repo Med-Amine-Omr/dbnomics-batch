@@ -20,6 +20,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,6 +31,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
 class DbnomicsObservationSourceTest {
 
@@ -127,14 +129,15 @@ class DbnomicsObservationSourceTest {
 
         server.verify();
     }
-
+    
     @Test
     void reports_a_server_error_as_an_unavailable_source() {
         server.expect(requestTo(startsWith(BASE_URL))).andRespond(withServerError());
 
         assertThatThrownBy(() -> source.fetchPage(UNEMPLOYMENT, 0, 2))
                 .isInstanceOf(ObservationSourceException.class)
-                .hasMessageContaining("500");
+                .hasMessageContaining("500")
+                .extracting(failure -> ((ObservationSourceException) failure).isRetryable()).isEqualTo(true);
     }
 
     @Test
@@ -144,7 +147,18 @@ class DbnomicsObservationSourceTest {
         assertThatThrownBy(() -> source.fetchPage(UNEMPLOYMENT, 0, 2))
                 .isInstanceOf(ObservationSourceException.class)
                 .hasMessageContaining("unreachable")
-                .hasRootCauseInstanceOf(SocketTimeoutException.class);
+                .hasRootCauseInstanceOf(SocketTimeoutException.class)
+                .extracting(failure -> ((ObservationSourceException) failure).isRetryable()).isEqualTo(true);
+    }
+
+    @Test
+    void reports_a_client_error_as_a_failure_not_worth_retrying() {
+        server.expect(requestTo(startsWith(BASE_URL))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThatThrownBy(() -> source.fetchPage(UNEMPLOYMENT, 0, 2))
+                .isInstanceOf(ObservationSourceException.class)
+                .hasMessageContaining("404")
+                .extracting(failure -> ((ObservationSourceException) failure).isRetryable()).isEqualTo(false);
     }
 
     private void respondWithSeriesPage() {

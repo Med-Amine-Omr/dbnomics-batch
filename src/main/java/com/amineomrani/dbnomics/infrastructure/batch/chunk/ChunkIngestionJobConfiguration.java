@@ -17,6 +17,7 @@ import com.amineomrani.dbnomics.domain.model.Observation;
 import com.amineomrani.dbnomics.domain.model.RawObservation;
 import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
 import com.amineomrani.dbnomics.infrastructure.batch.IngestionFailureListener;
+import com.amineomrani.dbnomics.infrastructure.batch.IngestionJobLoggingListener;
 import com.amineomrani.dbnomics.infrastructure.batch.IngestionProperties;
 import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
 
@@ -37,6 +38,7 @@ public class ChunkIngestionJobConfiguration {
     @Bean
     Job chunkIngestionJob(JobRepository jobRepository, @Qualifier(STEP_NAME) Step chunkIngestionStep) {
         return new JobBuilder(JOB_NAME, jobRepository)
+                .listener(new IngestionJobLoggingListener())
                 .start(chunkIngestionStep)
                 .build();
     }

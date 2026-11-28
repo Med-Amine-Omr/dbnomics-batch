@@ -9,6 +9,7 @@ import com.amineomrani.dbnomics.application.port.in.IngestionNotFoundException;
 import com.amineomrani.dbnomics.application.port.in.StartIngestionCommand;
 import com.amineomrani.dbnomics.application.port.out.IngestionHistory;
 import com.amineomrani.dbnomics.application.port.out.IngestionJobLauncher;
+import com.amineomrani.dbnomics.application.port.in.IngestionNotRestartableException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -27,11 +28,24 @@ class IngestionServiceTest {
 
     private final FakeHistory history = new FakeHistory();
     private final List<String> launches = new ArrayList<>();
-    private final IngestionJobLauncher launcher = (mode, chunkSize) -> {
-        launches.add(mode + "/" + chunkSize);
-        long id = launches.size();
-        history.reports.put(id, report(id, mode, IngestionStatus.STARTING, null));
-        return id;
+    private final IngestionJobLauncher launcher = new IngestionJobLauncher() {
+        @Override
+        public long launch(ProcessingMode mode, Integer chunkSize) {
+            launches.add(mode + "/" + chunkSize);
+            return register(mode);
+        }
+
+        @Override
+        public long restart(long executionId) {
+            launches.add("restart/" + executionId);
+            return register(history.reports.get(executionId).mode());
+        }
+
+        private long register(ProcessingMode mode) {
+            long id = history.reports.size() + 100;
+            history.reports.put(id, report(id, mode, IngestionStatus.STARTING, null));
+            return id;
+        }
     };
     private final IngestionService service = new IngestionService(launcher, history);
 
@@ -40,7 +54,7 @@ class IngestionServiceTest {
         IngestionReport report = service.start(new StartIngestionCommand(ProcessingMode.CHUNK, 500));
 
         assertThat(launches).containsExactly("CHUNK/500");
-        assertThat(report.executionId()).isEqualTo(1);
+        assertThat(report.executionId()).isEqualTo(100);
         assertThat(report.status()).isEqualTo(IngestionStatus.STARTING);
     }
 
@@ -107,5 +121,35 @@ class IngestionServiceTest {
         public boolean isAnyRunning() {
             return running;
         }
+    }
+    
+    @Test
+    void restarts_a_failed_ingestion() {
+        history.reports.put(7L, report(7, ProcessingMode.CHUNK, IngestionStatus.FAILED, 500L));
+
+        IngestionReport restarted = service.restart(7);
+
+        assertThat(launches).containsExactly("restart/7");
+        assertThat(restarted.status()).isEqualTo(IngestionStatus.STARTING);
+        assertThat(restarted.mode()).isEqualTo(ProcessingMode.CHUNK);
+    }
+
+    @Test
+    void refuses_to_restart_an_ingestion_that_did_not_fail() {
+        history.reports.put(7L, report(7, ProcessingMode.CHUNK, IngestionStatus.COMPLETED, 500L));
+
+        assertThatThrownBy(() -> service.restart(7))
+                .isInstanceOf(IngestionNotRestartableException.class)
+                .hasMessageContaining("COMPLETED");
+        assertThat(launches).isEmpty();
+    }
+
+    @Test
+    void refuses_to_restart_while_another_ingestion_is_running() {
+        history.reports.put(7L, report(7, ProcessingMode.CHUNK, IngestionStatus.FAILED, 500L));
+        history.running = true;
+
+        assertThatThrownBy(() -> service.restart(7)).isInstanceOf(IngestionAlreadyRunningException.class);
+        assertThat(launches).isEmpty();
     }
 }
