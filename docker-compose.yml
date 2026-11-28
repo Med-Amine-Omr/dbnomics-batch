@@ -16,5 +16,20 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    image: dbnomics-batch:latest
+    container_name: dbnomics-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-dbnomics}
+      DB_USER: ${DB_USER:-dbnomics}
+      DB_PASSWORD: ${DB_PASSWORD:-dbnomics}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
 volumes:
   pgdata:

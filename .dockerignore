@@ -1,0 +1,17 @@
+# Build output: the image builds the application itself
+target/
+
+# Version control, IDE and CI files
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+.settings/
+.project
+.classpath
+
+# Local secrets and logs
+.env
+*.log
+logs/
