@@ -1,14 +1,13 @@
 package com.amineomrani.dbnomics.infrastructure.adapter.out.dbnomics;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+import java.net.URI;
+import java.time.Duration;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
-import java.net.URI;
-import java.time.Duration;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Settings of the DBnomics API client, bound from the {@code dbnomics.*} properties.
@@ -23,6 +22,5 @@ import java.time.Duration;
 public record DbnomicsProperties(
         @NotNull URI baseUrl,
         @NotNull @DefaultValue("5s") Duration connectTimeout,
-        @NotNull @DefaultValue("30s") Duration readTimeout,
-        @Min(1) @Max(1000) @DefaultValue("50") int pageSize) {
+        @NotNull @DefaultValue("30s") Duration readTimeout) {
 }
