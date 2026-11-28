@@ -2,7 +2,6 @@ package com.amineomrani.dbnomics.infrastructure.batch.sequential;
 
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
-import org.springframework.batch.core.job.parameters.RunIdIncrementer;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
@@ -13,6 +12,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import com.amineomrani.dbnomics.application.port.out.ObservationRepository;
 import com.amineomrani.dbnomics.domain.service.ObservationTransformer;
 import com.amineomrani.dbnomics.infrastructure.batch.IngestionFailureListener;
+import com.amineomrani.dbnomics.infrastructure.batch.IngestionJobLoggingListener;
 import com.amineomrani.dbnomics.infrastructure.batch.RawObservationReader;
 
 /**
@@ -36,7 +36,8 @@ public class SequentialIngestionJobConfiguration {
                 .listener(new IngestionFailureListener())
                 .build();
         return new JobBuilder(JOB_NAME, jobRepository)
-                .incrementer(new RunIdIncrementer())
+                .listener(new IngestionJobLoggingListener())
+//                .incrementer(new RunIdIncrementer())
                 .start(step)
                 .build();
     }

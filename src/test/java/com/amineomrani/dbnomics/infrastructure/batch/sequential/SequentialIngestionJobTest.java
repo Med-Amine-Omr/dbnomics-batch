@@ -25,6 +25,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +40,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @SpringBatchTest
+@ExtendWith(OutputCaptureExtension.class)
 @Import(TestcontainersConfiguration.class)
 class SequentialIngestionJobTest {
 
@@ -98,6 +103,16 @@ class SequentialIngestionJobTest {
         assertThat(execution.getStatus()).isEqualTo(BatchStatus.FAILED);
         assertThat(execution.getAllFailureExceptions())
                 .anySatisfy(failure -> assertThat(failure).isInstanceOf(ObservationSourceException.class));
+    }
+    
+    @Test
+    void logs_a_summary_when_the_job_ends(CapturedOutput output) throws Exception {
+        givenTwoPagesWithOneMissingValue();
+
+        jobOperatorTestUtils.startJob();
+
+        assertThat(output).contains("Ingestion finished job=sequentialIngestionJob")
+                .contains("status=COMPLETED read=4 written=3 filtered=1 commits=5");
     }
 
     /** Page 1: two series, three observations, one without value. Page 2: one series, one observation. */
