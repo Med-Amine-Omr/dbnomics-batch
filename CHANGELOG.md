@@ -50,3 +50,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `observation` table created by the Flyway migration `V1`, with a unique constraint on series and period, check constraints mirroring domain invariants, and dimensions stored as JSONB.
 - PostgreSQL adapter implementing `ObservationRepository` with plain JDBC: idempotent upserts, single-statement `save` and batched `saveAll`.
 - Integration tests of the repository on PostgreSQL 17 with Testcontainers.
+
+## [0.5.0] - 2026-11-28
+
+### Added
+
+- Ingestion settings (`ingestion.*`): provider, dataset, dimension filters and page size.
+- Restartable paged reader of raw observations, keeping one page in memory and saving its position at every commit.
+- Sequential ingestion job: a tasklet step reading, transforming and storing one observation per transaction.
+
+### Changed
+
+- The page size moved from the DBnomics client settings (`dbnomics.page-size`) to the ingestion settings (`ingestion.page-size`): paging is driven by the batch reader, which must not depend on the DBnomics adapter.
