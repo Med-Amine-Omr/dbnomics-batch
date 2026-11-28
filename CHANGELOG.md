@@ -23,8 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Hexagonal architecture with a DDD domain model, documented in ADR 0001.
-- Domain value objects: `Frequency`, `Period`, `SeriesKey`, `UnitOfMeasure`, `ObservationValue`,
-  `ObservationStatus`, `ReportingArea`.
+- Domain value objects: `Frequency`, `Period`, `SeriesKey`, `UnitOfMeasure`, `ObservationValue`, `ObservationStatus`, `ReportingArea`.
 - `Observation` aggregate root, identified by its series and period.
 - `ObservationTransformer` domain service applying the business rules R1 to R6.
 - Outbound ports `ObservationSource` and `ObservationRepository`.
@@ -33,3 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - CI badge shows the status of the `main` branch.
+
+## [0.3.0]
+
+### Added
+
+- DBnomics adapter implementing `ObservationSource` with `RestClient`: paged requests, dimension filters, connect and read timeouts.
+- Anti-corruption layer translating DBnomics series (parallel arrays, `NA` marker, observation flags, frequency names) into domain raw observations.
+- `ObservationSourceException` reporting unreachable or failing sources.
+- Domain services declared as Spring beans from the composition root.
+- Opt-in live test against the real DBnomics API.

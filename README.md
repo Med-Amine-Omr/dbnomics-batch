@@ -48,7 +48,24 @@ Integration tests start a disposable PostgreSQL 17 container with Testcontainers
 
 ## Dataset
 
-_To be documented._
+[Eurostat — Unemployment by sex and age, monthly data](https://db.nomics.world/Eurostat/une_rt_m) (`une_rt_m`), fetched from the [DBnomics API](https://api.db.nomics.world/v22) — about 2,000 series, from 1994 onwards.
+
+Each series is identified by its dimensions: frequency, seasonal adjustment, age class, unit (percentage of the labour force or thousand persons), sex and geopolitical entity (countries and aggregates such as the European Union or the euro area).
+
+The client is configured in `application.yml`:
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `dbnomics.base-url` | `https://api.db.nomics.world/v22` | API root URL |
+| `dbnomics.connect-timeout` | `5s` | Connection timeout |
+| `dbnomics.read-timeout` | `30s` | Response timeout |
+| `dbnomics.page-size` | `50` | Series per request (max 1000) |
+
+To check the adapter against the real API:
+
+```bash
+./mvnw test -Ddbnomics.live=true -Dtest=DbnomicsObservationSourceLiveTest
+```
 
 ## Architecture
 

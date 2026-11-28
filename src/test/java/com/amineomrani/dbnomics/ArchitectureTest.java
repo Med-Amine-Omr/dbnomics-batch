@@ -4,9 +4,11 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.base.DescribedPredicate;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.library.Architectures.onionArchitecture;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 
 /**
  * Enforces the hexagonal architecture described in ADR 0001.
@@ -36,5 +38,6 @@ class ArchitectureTest {
                     .adapter("dbnomics", "..infrastructure.adapter.out.dbnomics..")
                     .adapter("persistence", "..infrastructure.adapter.out.persistence..")
                     .adapter("batch", "..infrastructure.batch..")
-                    .withOptionalLayers(true);
+                    .withOptionalLayers(true)
+                    .ignoreDependency(resideInAPackage("..infrastructure.config.."), DescribedPredicate.alwaysTrue());
 }
